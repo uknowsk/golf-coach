@@ -71,8 +71,8 @@ class BallTracerActivity : AppCompatActivity() {
             minimumWidth = 0
             setOnClickListener {
                 colorIdx = (colorIdx + 1) % colors.size
-                overlay.tracerColor = colors[colorIdx]
-                overlay.invalidate()
+                this@BallTracerActivity.overlay.tracerColor = colors[colorIdx]
+                this@BallTracerActivity.overlay.invalidate()
             }
         }
         findViewById<android.widget.LinearLayout>(R.id.extraButtons).addView(colorBtn)
