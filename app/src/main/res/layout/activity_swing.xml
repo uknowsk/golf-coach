@@ -1,16 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bg"
     android:orientation="vertical">
+
+    <include layout="@layout/top_bar" />
 
     <FrameLayout
         android:id="@+id/videoFrame"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="55"
-        android:background="#000000">
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="48"
+        android:background="@drawable/video_bg"
+        android:clipToOutline="true">
 
         <VideoView
             android:id="@+id/videoView"
@@ -23,45 +29,41 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <LinearLayout
-            android:id="@+id/progressBox"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="#CC000000"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="32dp">
-
-            <TextView
-                android:id="@+id/progressText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="AI 코치가 영상을 보는 중..."
-                android:textColor="#FFFFFF"
-                android:textSize="17sp" />
-
-            <ProgressBar
-                android:id="@+id/progressBar"
-                style="@android:style/Widget.Material.ProgressBar.Horizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:max="100" />
-        </LinearLayout>
+        <include layout="@layout/progress_box" />
     </FrameLayout>
 
-    <include layout="@layout/player_controls" />
-
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="45">
+        android:layout_weight="52"
+        android:clipToPadding="false">
 
         <LinearLayout
-            android:id="@+id/reportBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="14dp" />
-    </ScrollView>
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="16dp">
+
+            <include layout="@layout/player_controls" />
+
+            <include layout="@layout/range_picker" />
+
+            <Button
+                android:id="@+id/btnAnalyze"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="이 구간 분석하기" />
+
+            <LinearLayout
+                android:id="@+id/reportBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

@@ -20,7 +20,7 @@ object PoseExtractor {
     private const val MODEL = "pose_landmarker_full.task"
     private const val MAX_FRAMES = 240
 
-    fun run(context: Context, video: VideoFrames, onProgress: (Int) -> Unit): PoseResult {
+    fun run(context: Context, video: VideoFrames, startMs: Long, endMs: Long, onProgress: (Int) -> Unit): PoseResult {
         val options = PoseLandmarker.PoseLandmarkerOptions.builder()
             .setBaseOptions(BaseOptions.builder().setModelAssetPath(MODEL).build())
             .setRunningMode(RunningMode.VIDEO)
@@ -31,14 +31,16 @@ object PoseExtractor {
             .build()
         val landmarker = PoseLandmarker.createFromOptions(context, options)
 
-        val total = video.frameCount
-        val step = maxOf(1, total / MAX_FRAMES)
+        val first = video.indexAt(startMs)
+        val last = maxOf(first + 1, video.indexAt(endMs))
+        val span = last - first + 1
+        val step = maxOf(1, span / MAX_FRAMES)
         val out = ArrayList<PoseFrame>()
         var aspect = if (video.displayH > 0) video.displayW.toFloat() / video.displayH else 9f / 16f
         var lastTs = -1L
-        var idx = 0
+        var idx = first
         try {
-            while (idx < total) {
+            while (idx <= last && idx < video.frameCount) {
                 val bmp = video.frame(idx, 480)
                 if (bmp != null) {
                     aspect = bmp.width.toFloat() / bmp.height
@@ -61,7 +63,7 @@ object PoseExtractor {
                     bmp.recycle()
                 }
                 idx += step
-                onProgress((idx * 100 / total).coerceAtMost(100))
+                onProgress(((idx - first) * 100 / span).coerceIn(0, 100))
             }
         } finally {
             landmarker.close()

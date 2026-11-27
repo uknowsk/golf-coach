@@ -3,12 +3,12 @@ package com.roappa.golfcoach
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Button
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.switchmaterial.SwitchMaterial
-import android.widget.RadioButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.materialswitch.MaterialSwitch
 
 class MainActivity : AppCompatActivity() {
 
@@ -20,8 +20,8 @@ class MainActivity : AppCompatActivity() {
         val i = Intent(this, target).apply {
             data = uri
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            putExtra(EXTRA_DTL, findViewById<RadioButton>(R.id.radioDtl).isChecked)
-            putExtra(EXTRA_LEFTY, findViewById<SwitchMaterial>(R.id.switchLefty).isChecked)
+            putExtra(EXTRA_DTL, findViewById<MaterialButtonToggleGroup>(R.id.viewToggle).checkedButtonId == R.id.btnDtl)
+            putExtra(EXTRA_LEFTY, findViewById<MaterialSwitch>(R.id.switchLefty).isChecked)
         }
         startActivity(i)
     }
@@ -29,9 +29,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        setupEdgeToEdge(findViewById(R.id.root))
 
-        findViewById<MaterialButton>(R.id.btnSwing).setOnClickListener { pick(SwingAnalysisActivity::class.java) }
-        findViewById<MaterialButton>(R.id.btnTracer).setOnClickListener { pick(BallTracerActivity::class.java) }
+        findViewById<Button>(R.id.btnSwing).setOnClickListener { pick(SwingAnalysisActivity::class.java) }
+        findViewById<Button>(R.id.btnTracer).setOnClickListener { pick(BallTracerActivity::class.java) }
     }
 
     private fun pick(target: Class<*>) {

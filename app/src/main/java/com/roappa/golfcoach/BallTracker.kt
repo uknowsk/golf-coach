@@ -9,6 +9,9 @@ import kotlin.math.min
 /** 궤적의 한 점. x, y 는 0~1 비율 */
 class TracerPoint(val timeMs: Long, val x: Float, val y: Float)
 
+/** 추적 결과: 부드럽게 정리한 곡선 + 실제로 공을 찾은 점들(성능 확인용) */
+class TrackResult(val curve: List<TracerPoint>, val raw: List<TracerPoint>, val launchMs: Long)
+
 /**
  * 공 자동 추적:
  * 1) 사용자가 누른 공 자리가 "바뀌는" 순간 = 공이 출발한 순간
@@ -17,8 +20,8 @@ class TracerPoint(val timeMs: Long, val x: Float, val y: Float)
  */
 object BallTracker {
     private const val WORK_W = 480
-    private const val MAX_PRE = 450
-    private const val MAX_TRACK = 180
+    private const val MAX_PRE = 900
+    private const val MAX_TRACK = 400
 
     private class Gray(val px: IntArray, val w: Int, val h: Int)
 
@@ -51,12 +54,12 @@ object BallTracker {
     }
 
     fun track(
-        video: VideoFrames, startMs: Long, ballX: Float, ballY: Float,
+        video: VideoFrames, startMs: Long, endMs: Long, ballX: Float, ballY: Float,
         onProgress: (Int) -> Unit,
-    ): List<TracerPoint> {
-        val total = video.frameCount
+    ): TrackResult? {
+        val total = min(video.frameCount, video.indexAt(endMs) + 1)
         val idx0 = video.indexAt(startMs)
-        val ref = load(video, idx0) ?: return emptyList()
+        val ref = load(video, idx0) ?: return null
         val w = ref.w; val h = ref.h
         val bx = (ballX * w).toInt(); val by = (ballY * h).toInt()
         val half = max(5, w / 70)
@@ -81,7 +84,7 @@ object BallTracker {
             onProgress(((idx - idx0) * 50 / max(1, preEnd - idx0)).coerceIn(0, 50))
             idx++
         }
-        if (launch < 0) return emptyList()
+        if (launch < 0) return null
         prevGray = history.firstOrNull { it.first == launch - 1 }?.second ?: ref
 
         // ---- 2) 움직이는 공 따라가기 ----
@@ -139,8 +142,9 @@ object BallTracker {
             k++
         }
         onProgress(100)
-        if (raw.size < 4) return emptyList()
-        return smoothFit(raw)
+        val launchMs = video.timeOf(launch)
+        if (raw.size < 4) return TrackResult(emptyList(), raw, launchMs)
+        return TrackResult(smoothFit(raw), raw, launchMs)
     }
 
     /** 두 장면에서 달라진 픽셀 덩어리를 찾음. 결과: [중심x, 중심y, 넓이] */

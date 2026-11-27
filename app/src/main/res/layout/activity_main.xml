@@ -1,149 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:clipToPadding="false"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="24dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="⛳ 나만의 골프강사"
-            android:textColor="@color/text"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="28dp"
+            android:text="골프 코치"
+            style="@style/Golf.Title" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="스윙 영상만 고르면 AI 코치가 봐드려요"
-            android:textColor="@color/text_dim"
+            android:layout_marginTop="2dp"
+            android:text="스윙 영상을 고르면 AI가 자세를 봐드려요"
+            style="@style/Golf.Caption"
             android:textSize="15sp" />
 
-        <!-- 스윙 분석 카드 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="스윙 분석"
+            style="@style/Golf.Section" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
             android:background="@drawable/card_bg"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🏌️ 스윙 분석"
-                android:textColor="@color/text"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
                 android:text="머리 움직임 · 스웨이 · 캐스팅 · 스윙 궤도"
-                android:textColor="@color/text_dim" />
+                style="@style/Golf.Caption" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:text="어디서 찍은 영상인가요?"
-                android:textColor="@color/text" />
+                android:text="촬영 방향"
+                style="@style/Golf.Headline"
+                android:textSize="15sp" />
 
-            <RadioGroup
-                android:id="@+id/viewGroup"
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/viewToggle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_marginTop="8dp"
+                app:checkedButton="@id/btnFaceOn"
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
-                <RadioButton
-                    android:id="@+id/radioFaceOn"
+                <Button
+                    android:id="@+id/btnFaceOn"
+                    style="@style/Golf.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:checked="true"
-                    android:text="정면 (마주보고)"
-                    android:textColor="@color/text" />
+                    android:text="정면" />
 
-                <RadioButton
-                    android:id="@+id/radioDtl"
+                <Button
+                    android:id="@+id/btnDtl"
+                    style="@style/Golf.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="측면 (뒤에서)"
-                    android:textColor="@color/text" />
-            </RadioGroup>
+                    android:text="측면 (뒤에서)" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
 
-            <com.google.android.material.switchmaterial.SwitchMaterial
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="14dp"
+                android:background="@color/separator" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchLefty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="왼손잡이 골퍼예요"
-                android:textColor="@color/text" />
+                android:layout_marginTop="4dp"
+                android:text="왼손잡이"
+                android:textColor="@color/text"
+                android:textSize="15sp" />
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/btnSwing"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="스윙 영상 고르기"
-                android:textSize="17sp"
-                app:cornerRadius="14dp"
-                xmlns:app="http://schemas.android.com/apk/res-auto" />
+                android:text="스윙 영상 선택" />
         </LinearLayout>
 
-        <!-- 공 궤적 카드 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="공 궤적"
+            style="@style/Golf.Section" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
             android:background="@drawable/card_bg"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="☄️ 공 궤적 그리기"
-                android:textColor="@color/text"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
                 android:text="TV 중계처럼 공이 날아간 길을 그려줘요"
-                android:textColor="@color/text_dim" />
+                style="@style/Golf.Caption" />
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/btnTracer"
+                style="@style/Golf.Button.Tonal"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="14dp"
-                android:backgroundTint="@color/accent"
-                android:text="궤적 그릴 영상 고르기"
-                android:textColor="#000000"
-                android:textSize="17sp"
-                app:cornerRadius="14dp"
-                xmlns:app="http://schemas.android.com/apk/res-auto" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="52dp"
+                android:textSize="16sp"
+                android:text="궤적 영상 선택" />
         </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="촬영 팁"
+            style="@style/Golf.Section" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:lineSpacingExtra="4dp"
-            android:text="📸 촬영 팁\n• 몸 전체(머리~발)가 화면에 다 나오게\n• 폰은 고정(삼각대), 허리 높이\n• 정면: 머리·스웨이 분석에 좋아요\n• 측면(뒤에서): 스윙 궤도 분석에 좋아요"
-            android:textColor="@color/text_dim"
-            android:textSize="14sp" />
+            android:background="@drawable/card_bg"
+            android:padding="16dp"
+            android:text="머리부터 발끝까지 화면에 다 나오게 찍어주세요.\n폰은 허리 높이에 고정하면 가장 정확해요.\n정면은 머리·스웨이, 측면은 스윙 궤도 분석에 좋아요."
+            style="@style/Golf.Body"
+            android:textColor="@color/text_dim" />
     </LinearLayout>
 </ScrollView>

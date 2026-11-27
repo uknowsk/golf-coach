@@ -24,8 +24,19 @@ class TracerOverlayView @JvmOverloads constructor(
     var autoPoints: List<TracerPoint> = emptyList()
         set(v) { field = v; invalidate() }
 
+    /** 자동 공찾기 후보들 (첫 번째가 가장 유력) */
+    var candidates: List<BallCandidate> = emptyList()
+        set(v) { field = v; invalidate() }
+
+    /** 실제로 공을 찾은 점들 (성능 확인용 점) */
+    var rawPoints: List<TracerPoint> = emptyList()
+        set(v) { field = v; invalidate() }
+
     /** 직접 그리기: 출발점, 최고점, 떨어진 곳 */
     val manualTaps = ArrayList<PointF>()
+
+    /** 찾은 점 표시 여부 */
+    var showRaw = true
 
     var tracerColor: Int = Color.rgb(255, 59, 48)
 
@@ -50,8 +61,18 @@ class TracerOverlayView @JvmOverloads constructor(
         setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
+    private val candRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = 1.5f * d; color = Color.argb(170, 255, 255, 255)
+    }
+    private val rawDot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(230, 255, 255, 255) }
+    private val rawRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = 1.2f * d; color = Color.argb(200, 10, 132, 255)
+    }
+
     fun clearAll() {
         ball = null
+        candidates = emptyList()
+        rawPoints = emptyList()
         autoPoints = emptyList()
         manualTaps.clear()
         invalidate()
@@ -61,6 +82,22 @@ class TracerOverlayView @JvmOverloads constructor(
         super.onDraw(canvas)
         val rect = contentRect()
         glow.color = tracerColor
+
+        // 자동 공찾기 후보 (흐린 원)
+        for (c in candidates.drop(1)) {
+            val v = toView(c.x, c.y, rect)
+            canvas.drawCircle(v.x, v.y, maxOf(10f * d, c.r * rect.width() * 2.2f), candRing)
+        }
+
+        // 공을 실제로 찾은 장면들 (파란 테두리 점)
+        if (showRaw) {
+            for (p in rawPoints) {
+                if (p.timeMs > timeMs) break
+                val v = toView(p.x, p.y, rect)
+                canvas.drawCircle(v.x, v.y, 3f * d, rawDot)
+                canvas.drawCircle(v.x, v.y, 6f * d, rawRing)
+            }
+        }
 
         // 자동 궤적
         val pts = autoPoints
@@ -100,6 +137,7 @@ class TracerOverlayView @JvmOverloads constructor(
             if (autoPoints.isEmpty() && manualTaps.isEmpty()) {
                 val v = toView(it.x, it.y, rect)
                 canvas.drawCircle(v.x, v.y, 14f * d, ring)
+                canvas.drawText("공", v.x + 17f * d, v.y + 5f * d, text)
             }
         }
     }

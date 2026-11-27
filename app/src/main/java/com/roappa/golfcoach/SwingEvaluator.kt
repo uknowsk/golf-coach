@@ -127,7 +127,7 @@ object SwingEvaluator {
             val ratio = maxD / scale
             val score = scoreOf(ratio, 0.10f, 0.40f)
             val tip = when {
-                score >= 75 -> "머리가 아주 안정적이에요! 지금처럼 공을 끝까지 보세요 👍"
+                score >= 75 -> "머리가 아주 안정적이에요! 지금처럼 공을 끝까지 보세요"
                 abs(mdy) > abs(mdx) && mdy < 0 -> "스윙 중 몸이 위로 일어나요. 무릎과 허리 숙인 각도를 임팩트까지 그대로 유지해보세요."
                 abs(mdy) > abs(mdx) -> "머리가 아래로 푹 숙여져요. 상체를 누르지 말고 척추 각도만 유지하세요."
                 else -> "머리가 옆으로 흔들려요. 머리는 공 뒤에 '못 박았다' 생각하고 몸통만 돌려보세요."
@@ -144,7 +144,7 @@ object SwingEvaluator {
             for (i in address..top) maxShift = maxOf(maxShift, (hipX(f[i]) - hip0) * dir)
             val ratio = maxShift / scale
             val score = scoreOf(ratio, 0.08f, 0.35f)
-            val tip = if (score >= 75) "골반이 제자리에서 잘 돌아요! 꼬임이 좋아요 👍"
+            val tip = if (score >= 75) "골반이 제자리에서 잘 돌아요! 꼬임이 좋아요"
             else "백스윙 때 골반이 ${trailWord}쪽으로 밀려요(스웨이). ${trailWord} 무릎이 바깥으로 무너지지 않게 버티면서 '미는' 대신 '돌린다'는 느낌으로!"
             metrics.add(Metric("스웨이 (골반 옆으로 밀림)", score, "백스윙 때 골반이 몸통 길이의 ${pct(ratio)}만큼 옆으로 이동했어요", tip))
         } else {
@@ -153,7 +153,7 @@ object SwingEvaluator {
             val shift = (hipX(f[impact]) - hipX(fa)) * ballDir
             val ratio = maxOf(0f, shift) / scale
             val score = scoreOf(ratio, 0.08f, 0.30f)
-            val tip = if (score >= 75) "임팩트까지 골반 위치를 잘 지켜요 👍"
+            val tip = if (score >= 75) "임팩트까지 골반 위치를 잘 지켜요"
             else "임팩트 때 골반이 공 쪽으로 밀려 나와요(얼리 익스텐션). 엉덩이가 뒤쪽 벽에 붙어 있다는 느낌으로 회전해보세요."
             metrics.add(Metric("얼리 익스텐션 (골반 앞으로 밀림)", score, "임팩트 때 골반이 공 쪽으로 몸통 길이의 ${pct(ratio)} 나왔어요", tip))
             metrics.add(Metric("스웨이 (골반 옆으로 밀림)", null, "정면(마주보고) 영상에서 볼 수 있어요", "정면에서 한 번 더 찍어 분석해보세요."))
@@ -181,7 +181,7 @@ object SwingEvaluator {
                 val bendMid = bend(f[mid])
                 val keep = bendMid / bendTop
                 val score = scoreOf(keep, 0.70f, 0.20f)
-                val tip = if (score >= 75) "손목 각도(래그)를 잘 끌고 내려와요! 비거리의 비밀이에요 👍"
+                val tip = if (score >= 75) "손목 각도(래그)를 잘 끌고 내려와요! 비거리의 비밀이에요"
                 else "다운스윙 초반에 손목이 일찍 풀려요(캐스팅). 손이 ${trailWord}쪽 허벅지에 올 때까지 손목 꺾임을 유지하고, 팔이 아니라 몸통 회전으로 끌고 내려오세요."
                 metrics.add(Metric("캐스팅 (손목 일찍 풀림)", score,
                     "손목 꺾임: 탑 ${bendTop.roundToInt()}° → 다운스윙 중간 ${bendMid.roundToInt()}° (${pct(keep.coerceAtMost(1.5f))} 유지) · 추정치", tip))
@@ -205,7 +205,7 @@ object SwingEvaluator {
                         "다운스윙 때 손이 백스윙보다 바깥(공 쪽)으로 나와요. 하체부터 먼저 돌리고, ${trailWord} 팔꿈치를 옆구리에 붙이며 내려오세요. 슬라이스의 주범이에요!"
                     off < -0.15f -> "인-아웃이 강한 편이에요" to
                         "안쪽에서 너무 많이 들어와요. 훅이나 푸시가 나면 임팩트 때 몸통을 조금 더 돌려주세요."
-                    else -> "좋은 궤도예요 (인-스퀘어-인)" to "백스윙과 다운스윙 길이 잘 맞아요 👍"
+                    else -> "좋은 궤도예요 (인-스퀘어-인)" to "백스윙과 다운스윙 길이 잘 맞아요"
                 }
                 metrics.add(Metric("스윙 궤도", score, summary, tip))
             }

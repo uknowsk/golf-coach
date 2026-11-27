@@ -3,15 +3,17 @@ package com.roappa.golfcoach
 import android.media.MediaPlayer
 import android.net.Uri
 import android.widget.Button
-import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.VideoView
+import com.google.android.material.slider.Slider
 
-/** 재생/일시정지, 느리게 보기, 탐색바를 묶어서 관리 */
+/** 재생/일시정지, 느리게 보기, 슬라이드바(장면 찾기)를 묶어서 관리 */
 class PlayerController(
     private val videoView: VideoView,
-    private val seekBar: SeekBar,
+    private val slider: Slider,
     private val btnPlay: Button,
     private val btnSpeed: Button,
+    private val timeText: TextView,
     private val onTime: (Long) -> Unit,
 ) {
     private var player: MediaPlayer? = null
@@ -22,17 +24,24 @@ class PlayerController(
         private set
     var onReady: (() -> Unit)? = null
 
+    /** 재생을 이 시간에서 멈추게 할 때 사용 (구간 재생) */
+    var stopAtMs: Long = -1
+
     private val ticker = object : Runnable {
         override fun run() {
             val pos = videoView.currentPosition.toLong()
-            if (!userSeeking) seekBar.progress = pos.toInt()
-            onTime(pos)
-            if (videoView.isPlaying) {
-                videoView.postOnAnimation(this)
-            } else {
-                btnPlay.text = "▶ 재생"
+            if (stopAtMs > 0 && pos >= stopAtMs && videoView.isPlaying) {
+                pause()
             }
+            updateUi(pos)
+            if (videoView.isPlaying) videoView.postOnAnimation(this) else btnPlay.text = "▶"
         }
+    }
+
+    private fun updateUi(pos: Long) {
+        if (!userSeeking && durationMs > 0) slider.value = pos.coerceIn(0, durationMs).toFloat()
+        timeText.text = "${secText(pos)} / ${secText(durationMs)}초"
+        onTime(pos)
     }
 
     fun load(uri: Uri) {
@@ -40,28 +49,31 @@ class PlayerController(
         videoView.setOnPreparedListener { mp ->
             player = mp
             mp.isLooping = false
-            durationMs = mp.duration.toLong()
-            seekBar.max = mp.duration
+            durationMs = mp.duration.toLong().coerceAtLeast(1)
+            slider.valueFrom = 0f
+            slider.valueTo = durationMs.toFloat()
+            slider.value = 0f
             seekTo(0)
             onReady?.invoke()
         }
         videoView.setOnCompletionListener {
-            btnPlay.text = "▶ 재생"
-            onTime(durationMs)
+            btnPlay.text = "▶"
+            updateUi(durationMs)
         }
         btnPlay.setOnClickListener { togglePlay() }
-        btnSpeed.text = "속도 ${label(speeds[speedIdx])}"
+        btnSpeed.text = label(speeds[speedIdx])
         btnSpeed.setOnClickListener {
             speedIdx = (speedIdx + 1) % speeds.size
-            btnSpeed.text = "속도 ${label(speeds[speedIdx])}"
+            btnSpeed.text = label(speeds[speedIdx])
             if (videoView.isPlaying) applySpeed()
         }
-        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                if (fromUser) seekTo(progress.toLong())
-            }
-            override fun onStartTrackingTouch(sb: SeekBar?) { userSeeking = true; pause() }
-            override fun onStopTrackingTouch(sb: SeekBar?) { userSeeking = false }
+        slider.setLabelFormatter { v -> "${secText(v.toLong())}초" }
+        slider.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) seekTo(value.toLong())
+        }
+        slider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+            override fun onStartTrackingTouch(s: Slider) { userSeeking = true; pause() }
+            override fun onStopTrackingTouch(s: Slider) { userSeeking = false }
         })
     }
 
@@ -80,16 +92,24 @@ class PlayerController(
 
     fun play() {
         if (durationMs > 0 && videoView.currentPosition >= durationMs - 50) seekTo(0)
+        if (stopAtMs > 0 && videoView.currentPosition >= stopAtMs - 30) stopAtMs = -1
         videoView.start()
         applySpeed()
-        btnPlay.text = "⏸ 멈춤"
+        btnPlay.text = "⏸"
         videoView.removeCallbacks(ticker)
         videoView.postOnAnimation(ticker)
     }
 
+    /** 구간만 재생 */
+    fun playRange(fromMs: Long, toMs: Long) {
+        seekTo(fromMs)
+        stopAtMs = toMs
+        videoView.postDelayed({ play(); stopAtMs = toMs }, 120)
+    }
+
     fun pause() {
         if (videoView.isPlaying) videoView.pause()
-        btnPlay.text = "▶ 재생"
+        btnPlay.text = "▶"
     }
 
     fun seekTo(ms: Long) {
@@ -99,8 +119,7 @@ class PlayerController(
         } catch (_: Exception) {
             videoView.seekTo(ms.toInt())
         }
-        seekBar.progress = ms.toInt()
-        onTime(ms)
+        updateUi(ms)
     }
 
     val currentMs: Long get() = videoView.currentPosition.toLong()

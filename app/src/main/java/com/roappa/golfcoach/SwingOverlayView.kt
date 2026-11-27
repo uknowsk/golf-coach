@@ -59,6 +59,7 @@ class SwingOverlayView @JvmOverloads constructor(
         val r = report ?: return
         val f = r.frames
         if (f.isEmpty()) return
+        if (timeMs < f.first().timeMs - 150 || timeMs > f.last().timeMs + 150) return
         val rect = contentRect()
         val cur = frameAt(timeMs, f)
         val p = f[cur]
