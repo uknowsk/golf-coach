@@ -11,8 +11,18 @@ android {
         applicationId = "com.roappa.golfcoach"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+
+    // 항상 같은 서명 → 새 버전을 지우지 않고 바로 덮어 설치 가능
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("golfcoach-debug.keystore")
+            storePassword = "golfcoach"
+            keyAlias = "golfcoach"
+            keyPassword = "golfcoach"
+        }
     }
 
     buildTypes {
